@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "obsidian-brain-vault": {
+      "command": "/bin/sh",
+      "args": [
+        "-c",
+        "exec \"$HOME/.gemini/config/plugins/obsidian-brain/scripts/start-mcp.sh\""
+      ]
+    }
+  }
+}

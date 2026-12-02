@@ -1,0 +1,11 @@
+{
+  "name": "obsidian-brain",
+  "displayName": "Obsidian Brain",
+  "description": "Connect your local Obsidian vault to Antigravity for loading project or workstream context, exporting curated Markdown notes, and maintaining your vault guide.",
+  "version": "0.1.0",
+  "suggestedPrompts": [
+    "Help me set up or refresh my Obsidian vault guide",
+    "Load Obsidian context for my current project before we start",
+    "Export a curated summary of this conversation to my Obsidian inbox"
+  ]
+}
