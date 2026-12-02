@@ -30,11 +30,12 @@ Never create deeply nested folder hierarchies. If a vault has its own folder var
 
 When the user asks to pull context for a project, client, workstream, or topic:
 
-1. **Orient quickly:** Check `_guide.md` (if present) and list top-level folders or the relevant `work/` or `personal/` folder.
+1. **Orient quickly:** Check `_guide.md` (if present). If the mentioned project, client, or workstream isn't listed there, fall back to listing `work/` and `personal/` or searching filenames across the vault – never assume a project doesn't exist just because `_guide.md` hasn't been updated yet.
 2. **Find relevant notes:**
    - Read the matching anchor/hub note first (e.g., `work/<area>/<area>.md` or `work/<area>/index.md`) if one exists.
    - Search across `work/`, `personal/`, `notes/`, and the most recent files in `daily/` for `[[<topic>]]`, `#<topic>`, or key terms.
 3. **Synthesize concisely:** Present a tight, structured summary of the relevant context (current status, key decisions, open questions, and clickable note names) instead of dumping raw file contents.
+4. **Keep `_guide.md` self-healing:** If you discovered an active folder or anchor note in `work/` or `personal/` that isn't listed in `_guide.md` yet, add a brief one-line offer at the end of your reply to add it to `_guide.md`.
 
 ---
 
@@ -57,4 +58,4 @@ When the user asks to save a conversation takeaway, architecture decision, resea
    - Otherwise, default to `inbox/` so the user can review and file (or leave) it cleanly.
    - Use clear, lowercase-kebab or readable title filenames (match the vault's existing naming style).
 5. **Never overwrite silently:** If a target file already exists, ask the user before overwriting, or propose appending a dated section instead.
-6. **Confirm clearly:** Tell the user the exact vault-relative path written and any `[[wikilinks]]` added.
+6. **Confirm clearly:** Tell the user the exact vault-relative path written and any `[[wikilinks]]` added. If you created a new workstream folder under `work/` or `personal/`, offer to add a one-line entry for it in `_guide.md`.
