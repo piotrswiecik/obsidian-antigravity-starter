@@ -80,6 +80,86 @@ By default it will:
   *(Existing notes are never overwritten.)*
 - **Important iCloud warning:** Do **not** run `git init` inside an iCloud Drive folder. iCloud syncs `.git` internals out of order and can corrupt Git repositories. If you store your vault in iCloud Drive, use `--no-git` (the script also detects iCloud paths and warns you automatically).
 
+### Automatic Sync with Git (Optional)
+
+If you use the Git-first setup and want hands-off background syncing across machines (including notes Antigravity writes via MCP), follow these steps once on your primary Mac using Obsidian's [Git](https://community.obsidian.md/plugins/obsidian-git) community plugin.
+
+#### 1. Configure GitHub auth (non-interactive for Obsidian)
+
+Because Obsidian is a GUI app, Git must push and pull without prompting for a password or SSH passphrase. The easiest setup on macOS is the GitHub CLI (`gh`):
+
+```bash
+# Install gh if you don't have it yet
+brew install gh
+
+# Log in (choose: GitHub.com -> HTTPS -> Login with a web browser)
+gh auth login
+
+# Configure Git to use gh for non-interactive credentials
+gh auth setup-git
+```
+
+*(Prefer SSH? Add your key to macOS Keychain with `ssh-add --apple-use-keychain ~/.ssh/id_ed25519` and set `UseKeychain yes` in `~/.ssh/config`.)*
+
+#### 2. Create a private repo and push your vault
+
+```bash
+cd ~/brain
+git add .
+git commit -m "Initial vault"
+
+# Creates a private repo named "brain" on your GitHub account and pushes it
+gh repo create brain --private --source=. --remote=origin --push
+```
+
+*(Alternatively, create an empty private repo on GitHub manually and run `git remote add origin <repo-url> && git push -u origin main`.)*
+
+#### 3. Install and configure the Git plugin in Obsidian
+
+1. Open your vault in Obsidian and go to **Settings -> Community plugins**.
+2. If Restricted Mode is on, click **Turn on community plugins**.
+3. Click **Browse**, search for **Git** (note: search for `Git`, not `obsidian-git` – see the [plugin page](https://community.obsidian.md/plugins/obsidian-git)), click **Install**, then **Enable**.
+4. Open **Settings -> Git** and configure:
+   - **Pull on startup:** ON *(prevents most merge conflicts when switching machines)*
+   - **Auto commit-and-sync interval (minutes):** `10` *(or enable **Auto commit-and-sync after stopping file edits** at `5` minutes)*
+   - **Pull on commit-and-sync** & **Push on commit-and-sync:** leave ON *(default)*
+   - **Commit message:** `vault backup: {{date}}` *(default is fine)*
+
+#### 4. Smoke-test syncing
+
+1. Edit any note (or `_guide.md`).
+2. Press `Cmd+P` (Command Palette) and run **Git: Commit-and-sync**.
+3. Confirm the notification says push succeeded with no errors, and check your private GitHub repo to see the commit.
+
+#### 5. Spin up a second machine (e.g., laptop)
+
+1. Authenticate `gh` (`gh auth login && gh auth setup-git`).
+2. Clone your private vault:
+   ```bash
+   gh repo clone <your-github-username>/brain ~/brain
+   ```
+3. Clone this starter repo and run:
+   ```bash
+   ./setup.sh ~/brain --yes
+   ```
+   *(Existing notes are never overwritten.)*
+4. Open `~/brain` in Obsidian and turn on Community Plugins – your plugin list and Git plugin settings come along with the repo, while noisy `.obsidian/workspace*.json` and `.obsidian/cache` files stay ignored by `.gitignore`.
+
+---
+
+## Using with Claude Code or Other Agent Harnesses
+
+Almost everything in this setup is harness-agnostic – only the plugin registration wrapper (`plugin.json` / `mcp_config.json` in `~/.gemini/config/plugins/`) is specific to Antigravity:
+
+- **Vault (`~/brain`, `_guide.md`, notes):** 100% plain Markdown + Git; works with any tool.
+- **Skills (`plugin/skills/*/SKILL.md`):** Follow the standard Agent Skills format (YAML `name`/`description` + Markdown). To use them in Claude Code, symlink each skill folder into `~/.claude/skills/`:
+  ```bash
+  ln -sfn ~/.gemini/config/plugins/obsidian-brain/skills/obsidian-brain ~/.claude/skills/obsidian-brain
+  ln -sfn ~/.gemini/config/plugins/obsidian-brain/skills/obsidian-brain-guide ~/.claude/skills/obsidian-brain-guide
+  ```
+- **MCP server (`plugin/scripts/start-mcp.sh`):** Runs the standard `@modelcontextprotocol/server-filesystem` over stdio. Register it in Claude Code via `claude mcp add obsidian-brain-vault -- ~/.gemini/config/plugins/obsidian-brain/scripts/start-mcp.sh` (or in `~/.claude.json` / `.mcp.json`).
+- **Proactive rule (`plugin/rules/AGENTS.md`):** Plain Markdown – reference or include its contents in `~/.claude/CLAUDE.md`.
+
 ---
 
 ## Updating or Uninstalling
