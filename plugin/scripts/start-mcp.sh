@@ -51,4 +51,4 @@ if ! command -v npx >/dev/null 2>&1; then
   exit 1
 fi
 
-exec npx -y @modelcontextprotocol/server-filesystem "$VAULT_PATH"
+exec node "$SCRIPT_DIR/mcp-no-roots.mjs" npx -y @modelcontextprotocol/server-filesystem "$VAULT_PATH"
