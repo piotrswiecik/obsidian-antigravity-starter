@@ -1,7 +1,8 @@
 #!/usr/bin/env node
-// Wraps an MCP stdio server and strips `capabilities.roots` from the client's
-// `initialize` request so `@modelcontextprotocol/server-filesystem` always keeps
-// its configured vault path instead of replacing it with the client's workspace root.
+// Wraps an MCP stdio server and suppresses MCP roots negotiation
+// (`capabilities.roots` on `initialize` and `notifications/roots/list_changed`)
+// so `@modelcontextprotocol/server-filesystem` always keeps its configured vault
+// path instead of replacing it with the client's workspace root.
 
 import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
@@ -19,9 +20,12 @@ const child = spawn(cmd, args, {
 const rl = createInterface({ input: process.stdin, crlfDelay: Infinity });
 rl.on("line", (line) => {
   let out = line;
-  if (line.includes('"initialize"') && line.includes('"roots"')) {
+  if (line.includes("roots")) {
     try {
       const msg = JSON.parse(line);
+      if (msg?.method === "notifications/roots/list_changed") {
+        return;
+      }
       if (msg?.method === "initialize" && msg?.params?.capabilities?.roots !== undefined) {
         delete msg.params.capabilities.roots;
         out = JSON.stringify(msg);
